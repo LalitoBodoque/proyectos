@@ -43,7 +43,7 @@ Hoja vieja: el DEP 3.0 (`1CL6RYyW0V0MCGk7Xf6ASw2FyuF9Qi6V6ZHnfN_0UEzY`) ya no se
 
 ## Decisiones que siguen vigentes (del tablero viejo)
 
-- Secciones: Favoritos (abierta), Apps y Artifacts, Claude, Trello (abierta, con Activos abierta; Otros, En espera, Archivados en ese orden fijo) y Buzón. El grupo de Trello sale del número con que empieza el nombre del espacio de trabajo (sin número = Otros).
+- Secciones: Favoritos (abierta), Apps y Artifacts, Claude, Trello (abierta; sus subsecciones Activos, Otros, En espera, Archivados arrancan cerradas desde el 13 dic, en ese orden fijo) y Buzón. El grupo de Trello sale del número con que empieza el nombre del espacio de trabajo (sin número = Otros).
 - Orden alfabético en todo (función `comparar`: sin emojis ni símbolos del principio, sin acentos ni mayúsculas, números en orden natural). No regreses orden por usos ni propongas Frecuentes (se quitó el 25 nov porque reacomodaba tarjetas).
 - Favoritos: pulsación larga en la tarjeta (vibra y muestra el nombre), raya dorada, sin estrella, tope de 8 (`MAX_FAVS`). Se eligen los 8 más antiguos por `fav_en` y se muestran por nombre.
 - Ranking: botón en el título de Favoritos, capa encima, las 10 con más usos (empate: la más reciente). Cuenta desde el 25 nov.
