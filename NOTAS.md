@@ -56,9 +56,11 @@ Hoja vieja: el DEP 3.0 (`1CL6RYyW0V0MCGk7Xf6ASw2FyuF9Qi6V6ZHnfN_0UEzY`) ya no se
 - Atajos de teclado con números: quitados el 22 nov. No los propongas otra vez.
 - Artifact que se vuelve app: agrégalo a `APPS` con su campo `artifact` (ya no sale en Artifacts) y pasa su fila de `Tarjetas` a la clave `app-` nueva.
 
-## Pruebas pendientes (13 dic 2026)
+## CalenGoo y Trello en Android (resuelto 13 dic 2026)
 
-- **CalenGoo y Trello directo, sin página puente**: en Android, la tarjeta Calendario usa `intent://#Intent;scheme=calengoo;package=com.calengoo.android` y la pulsación larga en Trello usa `intent://trello.com/...;package=com.trello`, las dos con `S.browser_fallback_url` a su página puente de siempre (`/calengoo/` y `/trello/`). Si Lalo ve la página puente, el intent no abrió y Chrome cayó al respaldo. Anota aquí el resultado.
+- Se probó abrirlas directo con `intent:` desde la app: no abrió; Chrome cayó a la página puente, que mandó a Tasker, y quedaba una pestaña blanca `127.0.0.1:1821/...` encima.
+- Ahora (versión `proyectos-v2`): la tarjeta Calendario en Android y la pulsación larga en el título de Trello hacen `fetch` con `mode: 'no-cors'` a la ruta de Tasker (`http://127.0.0.1:1821/calengoo` y `/trello`), igual que el botón CalenGoo de EvaDí. No se abre ninguna página. Si Tasker no contesta en 4 s, sale el aviso "Tasker no respondió". Función `abrirConTasker`; tarjetas con `data-tasker`; secciones en `TASKER_SECCION`.
+- En la PC, Calendario sigue abriendo Google Calendar.
 
 ## Buzón: cómo aplicar los pedidos
 

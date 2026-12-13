@@ -269,8 +269,8 @@ var APPS = [
   { clave: 'app-apuntador', nombre: 'Apuntador', meta: 'App de voz', url: 'https://lalitobodoque.github.io/apuntador/', icono: '🎙️' },
   { clave: 'app-descansos', nombre: 'Descansos OPENOMI', meta: 'App de descansos', url: 'https://lalitobodoque.github.io/descansos/', icono: '☕', artifact: 'b60c4b78-6bc7-4788-9d22-dea022c99cbd' },
   { clave: 'app-calendario', nombre: 'Calendario', meta: 'Google Calendar', url: 'https://calendar.google.com/', icono: '📅',
-    /* Prueba (13 dic): abrir CalenGoo directo; si no se puede, Chrome cae solo a la página puente de siempre */
-    android: { meta: 'CalenGoo', url: 'intent://#Intent;scheme=calengoo;package=com.calengoo.android;S.browser_fallback_url=https%3A%2F%2Flalitobodoque.github.io%2Fcalengoo%2F;end' } }
+    /* En Android le avisa a Tasker por detrás (como EvaDí) y Tasker abre CalenGoo; no deja pestañas abiertas */
+    android: { meta: 'CalenGoo', url: 'https://lalitobodoque.github.io/calengoo/', tasker: 'http://127.0.0.1:1821/calengoo', nombreApp: 'CalenGoo' } }
 ];
 
 /* Pulsación larga en el título de una sección: abre su página (la clave es el id de la sección) */
@@ -279,10 +279,24 @@ var LIGAS_SECCION = {
   proyectos: 'https://claude.ai/projects',
   trello: 'https://trello.com/u/eduardo33078832/boards'
 };
-/* En Android, Trello intenta abrir la app directo; si no se puede, cae a la página puente de siempre (prueba 13 dic) */
-var LIGAS_ANDROID = {
-  trello: 'intent://trello.com/u/eduardo33078832/boards#Intent;scheme=https;package=com.trello;S.browser_fallback_url=https%3A%2F%2Flalitobodoque.github.io%2Ftrello%2F;end'
-};
+/* En Android, la pulsación larga en Trello le avisa a Tasker por detrás y Tasker abre la app de Trello (sin pestañas) */
+var LIGAS_ANDROID = {};
+var TASKER_SECCION = { trello: { url: 'http://127.0.0.1:1821/trello', nombre: 'Trello' } };
+/* Tasker: perfil "Solicitud HTTP" puerto 1821 con rutas /calengoo y /trello. Se llama con fetch, así no se abre ninguna página */
+function abrirConTasker(url, nombre) {
+  var trabajando = 'Abriendo ' + nombre + '…';
+  estado(trabajando);
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var reloj = setTimeout(function () { if (ctrl) ctrl.abort(); }, 4000);
+  fetch(url, { mode: 'no-cors', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    .then(function () { if ($('estado').textContent === trabajando) estado(''); })
+    .catch(function () {
+      if ($('estado').textContent !== trabajando) return;
+      estado('Tasker no respondió: revisa que esté encendido.', true);
+      setTimeout(function () { if ($('estado').textContent.indexOf('Tasker') === 0) estado(''); }, 5000);
+    })
+    .then(function () { clearTimeout(reloj); });
+}
 
 /* Icono según el tema del nombre: gana la primera que coincida. Para una tarjeta nueva, agrega aquí su palabra clave.
    Si el nombre ya empieza con emoji, se usa ese. Si nada coincide, va el icono de su tipo. */
@@ -405,6 +419,7 @@ function armarTarjeta(o) {
   /* En el cel la tarjeta es un enlace normal. En la PC va sin href, para que no se vea la dirección al pasar el cursor:
      recibe su href solo al presionar (ver "Abrir tarjetas") */
   if (ok && (tactil() || esIntent)) { a.setAttribute('href', o.url); if (!esIntent) { a.target = '_blank'; a.rel = 'noopener'; } }
+  if (o.tasker) { a.dataset.tasker = o.tasker; a.dataset.app = o.nombreApp || o.nombre; }
   else if (ok) { a.dataset.url = o.url; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('role', 'link'); a.tabIndex = 0; }
   var ico = document.createElement('span');
   ico.className = 'mt-ico'; ico.setAttribute('aria-hidden', 'true');
@@ -432,7 +447,7 @@ function armarTarjeta(o) {
 
 function tarjetaApp(ap) {
   var v = ap.android && android() ? Object.assign({}, ap, ap.android) : ap;
-  return armarTarjeta({ clave: v.clave, tipo: 'App', url: v.url, nombre: v.nombre, meta: v.meta, icono: v.icono });
+  return armarTarjeta({ clave: v.clave, tipo: 'App', url: v.url, nombre: v.nombre, meta: v.meta, icono: v.icono, tasker: v.tasker, nombreApp: v.nombreApp });
 }
 function tarjetaArtifact(r) { return armarTarjeta({ clave: 'art-' + r.id, tipo: 'Artifact', url: r.url, nombre: r.titulo || 'Sin título' }); }
 function tarjetaProyecto(r) { return armarTarjeta({ clave: 'proy-' + r.id, tipo: 'Proyecto', url: r.url, nombre: r.nombre || 'Sin nombre' }); }
@@ -778,6 +793,9 @@ function cambiarFav(k) {
 /* ===== Clic normal: cuenta un uso ===== */
 $('mt').addEventListener('click', function (ev) {
   if (ev.defaultPrevented) return;
+  /* Tarjeta que abre una app de Android por Tasker: no navega, solo le avisa a Tasker */
+  var t = ev.target.closest('.mt-card[data-tasker]');
+  if (t) { ev.preventDefault(); abrirConTasker(t.dataset.tasker, t.dataset.app || 'la app'); }
   var a = ev.target.closest('a.mt-card, .mt-card[data-url]');
   var w = a && a.closest('.mt-cw[data-key]');
   if (w) encolar({ tipo: 'uso', clave: w.dataset.key, en: new Date().toISOString() });
@@ -849,7 +867,9 @@ $('mt').addEventListener('click', function (ev) {
     clearTimeout(timer); timer = null;
     var s = listo; if (!s) return;
     limpiar(); bloquearHasta = Date.now() + 1500;
-    var a = ligas[s.parentElement.id]; if (a) a.click();
+    var id = s.parentElement.id;
+    if (android() && TASKER_SECCION[id]) { abrirConTasker(TASKER_SECCION[id].url, TASKER_SECCION[id].nombre); return; }
+    var a = ligas[id]; if (a) a.click();
   };
   raiz.addEventListener('pointerup', soltar);
   raiz.addEventListener('touchend', soltar);
