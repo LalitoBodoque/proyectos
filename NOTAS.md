@@ -17,8 +17,10 @@ Para el chat que cambie el tablero o aplique el buzón. Se mudó del artifact de
    - `Trello`: A clave (shortLink), B nombre, C url, D espacio, E grupo, F ultima (día aaaa-mm-dd). Copia de la última lectura buena de Trello; si Trello falla, la foto usa esta.
    - `Tarjetas`: A clave, B fav (TRUE/FALSE), C fav_en, D usos, E ultimo, F etiquetas (separadas por coma). Claves: `app-<x>`, `art-<id>`, `proy-<id>`, `trello-<shortLink>`. Lalo puede editar etiquetas aquí a mano.
    - `Buzón`: A id, B creado, C texto, D estado (pendiente o hecho), E nota.
-4. **Tampermonkey** "Proyectos de Claude -> DEP 3.0" en el Chrome de la PC: manda los proyectos al vigilante. No se tocó en la mudanza. Su código trae la clave, así que **no va en este repo** (público). Respaldo: la sincronización de Tampermonkey con Google Drive.
+4. **Tampermonkey** "Proyectos de Claude -> DEP 3.0" en el Chrome de la PC: manda los proyectos al vigilante. No se tocó en la mudanza. Su código trae la clave, así que **no va en este repo** (público). Respaldo: la sincronización de Tampermonkey con Google Drive y el archivo privado "Tampermonkey - Proyectos de Claude al vigilante.txt" en el Drive de Lalo (id 1je2Z_qT6XGrW3Z108ZnBk7NvnHVFVMrq).
 5. **Tarea programada** "Sincronizar tablero Proyectos" (`trig_01YDCbMV3S8smGBBrVSpw5Ko`), diario 4:40 am America/Mexico_City: escribe los artifacts en la pestaña `Artifacts` y su estado en `Sync` fila 3. Tope reportado: 3 corridas de tareas al día; no lances tareas a mano.
+
+El artifact viejo "Proyectos" (bcbdecd5-...) se borró el 13 dic 2026 a pedido de Lalo, ya con la app funcionando.
 
 Hoja vieja: el DEP 3.0 (`1CL6RYyW0V0MCGk7Xf6ASw2FyuF9Qi6V6ZHnfN_0UEzY`) ya no se usa para el tablero; sus pestañas `Proyectos Claude` y `Sync` quedaron de respaldo.
 
