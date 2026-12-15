@@ -7,7 +7,7 @@
  * (proyectos-v2, proyectos-v3...). La versión nueva se baja sola por detrás
  * y entra la siguiente vez que abras la app.
  */
-var VERSION = 'proyectos-v4';
+var VERSION = 'proyectos-v5';
 
 var ARCHIVOS = [
   './',
