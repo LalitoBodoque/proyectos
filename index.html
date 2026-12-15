@@ -968,6 +968,20 @@ var busqueda = (function () {
     if (!inp.value || ev.target === inp) return;
     inp.value = ''; texto = ''; aplicar();
   }, true);
+  /* Si el cursor está fuera de la caja y empiezas a teclear, regresa solo a la caja y la letra cae ahí.
+     Lo que hubiera escrito de antes queda seleccionado, así lo nuevo lo reemplaza.
+     No se mete con otras cajas de texto (Buzón, candado), con el Ranking abierto, ni con atajos (Ctrl, Alt, Windows), espacio o Enter */
+  window.addEventListener('keydown', function (ev) {
+    if (ev.defaultPrevented || ev.isComposing) return;
+    var altGr = ev.getModifierState && ev.getModifierState('AltGraph');
+    if (ev.metaKey || ((ev.ctrlKey || ev.altKey) && !altGr)) return;
+    var acento = ev.key === 'Dead'; /* tecla del acento: todavía no escribe nada, pero la letra que sigue sí */
+    if (!acento && (!ev.key || Array.from(ev.key).length !== 1 || ev.key === ' ')) return;
+    var t = ev.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+    if (!$('candado').hidden || !$('ranking').hidden) return;
+    inp.focus(); inp.select(); /* sin frenar la tecla: el navegador la escribe ya en la caja */
+  }, true);
   /* Al abrir, el cursor queda en la caja (en el cel el teclado puede no salir hasta tocarla) */
   requestAnimationFrame(function () {
     var act = document.activeElement;

@@ -50,7 +50,7 @@ Hoja vieja: el DEP 3.0 (`1CL6RYyW0V0MCGk7Xf6ASw2FyuF9Qi6V6ZHnfN_0UEzY`) ya no se
 - Favoritos: pulsación larga en la tarjeta (vibra y muestra el nombre), raya dorada, sin estrella, tope de 8 (`MAX_FAVS`). Se eligen los 8 más antiguos por `fav_en` y se muestran por nombre.
 - Ranking: botón en el título de Favoritos, capa encima, las 10 con más usos (empate: la más reciente). Cuenta desde el 25 nov.
 - Totales: numerito en cada sección y subsección de Trello; total de tarjetas en el título de Favoritos (las copias de Favoritos no suman).
-- Búsqueda tolerante: puntaje 3 tal cual (nombre, tipo, espacio de Trello, etiquetas), 2 iniciales (ReviPlan diario = rpd), 1 errores de dedo; Enter abre la mejor; Esc en cualquier parte limpia; el cursor queda en la caja al abrir.
+- Búsqueda tolerante: puntaje 3 tal cual (nombre, tipo, espacio de Trello, etiquetas), 2 iniciales (ReviPlan diario = rpd), 1 errores de dedo; Enter abre la mejor; Esc en cualquier parte limpia; el cursor queda en la caja al abrir. Si el cursor anda fuera y se teclea una letra, número o símbolo, regresa solo a la caja y lo nuevo reemplaza lo que hubiera (desde `proyectos-v4`); no aplica en el Buzón, el candado, el Ranking abierto ni con atajos.
 - Iconos por tema: lista `ICONOS` (regex sobre el nombre sin acentos). Para una tarjeta nueva sin icono, agrega su palabra clave.
 - Nombres completos: si una palabra no cabe, se achica la letra hasta 72%.
 - En la PC las tarjetas van sin href visible (reciben el href al presionar). En el cel son enlaces normales.
