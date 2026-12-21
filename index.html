@@ -57,7 +57,8 @@ summary.mt-sub-h { margin: 0 -8px; padding: 6px 10px; font-size: var(--mt-fs-bod
 details.mt-subsec[open] > summary.mt-sub-h { margin: 0 -8px 8px; border-bottom: 1px solid var(--color-border-line); }
 
 /* ===== Tarjetas ===== */
-.mt-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+/* Mínimo 150 px por tarjeta, pero siempre caben al menos dos por renglón (columna angosta de la PC) */
+.mt-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, calc(50% - 4px)), 1fr)); gap: 8px; }
 .mt-cards + .mt-cards { margin-top: 8px; }
 .mt-cw { position: relative; display: flex; min-width: 0; }
 .mt-cw > .mt-card { flex: 1; }
@@ -165,6 +166,12 @@ details.mt-subsec[open] > summary.mt-sub-h { margin: 0 -8px 8px; border-bottom: 
   .mt-meta { font-size: 12px; }
   .mt-buscar-in { padding: 7px 14px; }
   .mt-bz-item { padding: 5px 8px; }
+}
+/* Columna angosta de la PC: foto más delgada, para que quepan los nombres */
+@media (max-width: 350px) {
+  .mt-ico.is-foto { width: 28px; }
+  .mt-cw.is-fav .mt-ico.is-foto { width: 24px; }
+  .mt-ico.is-foto + .mt-txt { margin-left: -2px; margin-right: -4px; }
 }
 </style>
 </head>
