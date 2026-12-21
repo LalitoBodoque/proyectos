@@ -1,5 +1,5 @@
 /**
- * Vigilante del tablero Proyectos (versión 2, 13 dic 2026)
+ * Vigilante del tablero Proyectos (versión 3, 21 dic 2026: imagen de fondo de cada tablero de Trello)
  *
  * Qué hace:
  * - Recibe de Tampermonkey la lista de tus proyectos de Claude y la guarda en la hoja "Tablero Proyectos".
@@ -27,7 +27,7 @@ const HOJAS = {
   proy: 'Proyectos Claude', // A id | B nombre | C url | D actualizado (la llena Tampermonkey)
   sync: 'Sync',             // fila 2 tampermonkey, fila 3 tarea
   art: 'Artifacts',         // A id | B titulo | C url | D actualizado (la llena la tarea de las 4:40)
-  trello: 'Trello',         // A clave | B nombre | C url | D espacio | E grupo | F ultima (copia de la última lectura buena)
+  trello: 'Trello',         // A clave | B nombre | C url | D espacio | E grupo | F ultima | G imagen (copia de la última lectura buena)
   tarjetas: 'Tarjetas',     // A clave | B fav | C fav_en | D usos | E ultimo | F etiquetas
   buzon: 'Buzón'            // A id | B creado | C texto | D estado | E nota
 };
@@ -35,6 +35,8 @@ const LIMITE_HORAS = { tampermonkey: 48, tarea: 26 };  // horas sin noticias ant
 const REPETIR_AVISO_HORAS = 24;                         // no repetir el mismo aviso antes de esto
 const ZONA = 'America/Mexico_City';
 const SILENCIO = { desde: 22, hasta: 7 };               // de 10 pm a 7 am no manda avisos; se guardan para después
+const COLS_TRELLO = 7;                                  // columnas de la pestaña Trello
+const LADO_IMAGEN = 120;                                // la imagen de Trello más chica que mida al menos esto por lado
 const HECHOS_EN_FOTO = 20;                              // pedidos hechos del buzón que viajan en la foto (los pendientes van todos)
 
 // Columnas de "Sync": A clave | B ultima_ok | C ultimo_error | D mensaje | E avisado_error | F avisado_viejo
@@ -53,6 +55,13 @@ function probar() {
   try {
     const t = leerTrello();
     Logger.log('Trello: ' + t.length + ' tableros abiertos. Primero: ' + (t[0] ? t[0].nombre : '-'));
+    const con = t.filter((b) => b.imagen);
+    Logger.log('Con imagen de fondo: ' + con.length + '. De color liso: ' + (t.length - con.length));
+    if (con.length) {
+      // Sin clave ni token, igual que la va a pedir la app
+      const r = UrlFetchApp.fetch(con[0].imagen, { muteHttpExceptions: true });
+      Logger.log('Imagen de prueba (' + con[0].nombre + '): ' + (r.getResponseCode() === 200 ? 'ok' : 'FALLA, respondió ' + r.getResponseCode()));
+    }
   } catch (e) {
     Logger.log('Trello falló: ' + e.message);
   }
@@ -80,7 +89,7 @@ function doPost(e) {
 
 // Para probar en el navegador que la app web responde
 function doGet() {
-  return responder({ ok: true, vigilante: 'activo', version: 2 });
+  return responder({ ok: true, vigilante: 'activo', version: 3 });
 }
 
 function responder(obj) {
@@ -103,6 +112,12 @@ function hoja(nombre) {
 function asegurarFilas(h, hasta) {
   const max = h.getMaxRows();
   if (hasta > max) h.insertRowsAfter(max, hasta - max + 50);
+}
+
+// Agrega columnas al final si la pestaña tiene menos de 'n'
+function asegurarColumnas(h, n) {
+  const max = h.getMaxColumns();
+  if (n > max) h.insertColumnsAfter(max, n - max);
 }
 
 // Filas de una pestaña como texto, sin el encabezado
@@ -199,12 +214,14 @@ function trelloParaFoto(ss) {
     const huella = md5(JSON.stringify(lista));
     if (huella !== props.getProperty('TRELLO_HUELLA')) {
       conCandado(() => {
+        asegurarColumnas(h, COLS_TRELLO);
+        h.getRange(1, COLS_TRELLO).setValue('imagen');
         const ultima = h.getLastRow();
-        if (ultima > 1) h.getRange(2, 1, ultima - 1, 6).clearContent();
+        if (ultima > 1) h.getRange(2, 1, ultima - 1, COLS_TRELLO).clearContent();
         if (lista.length) {
           asegurarFilas(h, lista.length + 1);
-          h.getRange(2, 1, lista.length, 6).setNumberFormat('@')
-            .setValues(lista.map((t) => [t.clave, t.nombre, t.url, t.espacio, t.grupo, t.ultima]));
+          h.getRange(2, 1, lista.length, COLS_TRELLO).setNumberFormat('@')
+            .setValues(lista.map((t) => [t.clave, t.nombre, t.url, t.espacio, t.grupo, t.ultima, t.imagen]));
         }
       });
       props.setProperty('TRELLO_HUELLA', huella);
@@ -213,7 +230,7 @@ function trelloParaFoto(ss) {
     props.setProperty('TRELLO_OK', at);
     return { lista: lista, at: at, error: '' };
   } catch (e) {
-    const lista = filas(h, 6).map((f) => ({ clave: f[0], nombre: f[1], url: f[2], espacio: f[3], grupo: f[4] || '1', ultima: diaDe(f[5]) }));
+    const lista = filas(h, Math.min(COLS_TRELLO, h.getMaxColumns())).map((f) => ({ clave: f[0], nombre: f[1], url: f[2], espacio: f[3], grupo: f[4] || '1', ultima: diaDe(f[5]), imagen: f[6] || '' }));
     return { lista: lista, at: props.getProperty('TRELLO_OK'), error: String(e && e.message || e).slice(0, 150) };
   }
 }
@@ -225,7 +242,7 @@ function leerTrello() {
   if (!key || !token) throw new Error('Faltan TRELLO_KEY o TRELLO_TOKEN en las Propiedades del script.');
   const q = 'key=' + encodeURIComponent(key) + '&token=' + encodeURIComponent(token);
   const rs = UrlFetchApp.fetchAll([
-    { url: 'https://api.trello.com/1/members/me/boards?filter=open&fields=name,url,shortLink,dateLastActivity,idOrganization&' + q, muteHttpExceptions: true },
+    { url: 'https://api.trello.com/1/members/me/boards?filter=open&fields=name,url,shortLink,dateLastActivity,idOrganization,prefs&' + q, muteHttpExceptions: true },
     { url: 'https://api.trello.com/1/members/me/organizations?fields=displayName&' + q, muteHttpExceptions: true }
   ]);
   rs.forEach((r) => {
@@ -244,10 +261,22 @@ function leerTrello() {
         url: b.url,
         espacio: esp,
         grupo: (/^(\d)/.exec(esp) || [])[1] || '1',
-        ultima: diaDe(b.dateLastActivity)
+        ultima: diaDe(b.dateLastActivity),
+        imagen: imagenDe(b.prefs)
       };
     })
     .sort((a, b) => a.clave.localeCompare(b.clave));
+}
+
+// Dirección de la imagen de fondo de un tablero, en tamaño chico. Si el fondo es de color liso o degradado, va vacía
+function imagenDe(prefs) {
+  const p = prefs || {};
+  const esUrl = (u) => /^https:\/\//.test(u || '');
+  const lado = (i) => Math.min(Number(i.width) || 0, Number(i.height) || 0);
+  const tamanos = (Array.isArray(p.backgroundImageScaled) ? p.backgroundImageScaled : [])
+    .filter((i) => i && esUrl(i.url)).sort((a, b) => lado(a) - lado(b));
+  if (tamanos.length) return (tamanos.find((i) => lado(i) >= LADO_IMAGEN) || tamanos[tamanos.length - 1]).url;
+  return esUrl(p.backgroundImage) && !/\.svg(\?|$)/i.test(p.backgroundImage) ? p.backgroundImage : ''; // los degradados son .svg
 }
 
 // Solo el día (aaaa-mm-dd, hora de Jalisco): así mover una tarjeta de Trello no cambia la foto si el día es el mismo

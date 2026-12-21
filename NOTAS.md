@@ -15,7 +15,7 @@ Para el chat que cambie el tablero o aplique el buzón. Se mudó del artifact de
    - `Proyectos Claude`: A id, B nombre, C url, D actualizado. La llena el vigilante con lo que manda Tampermonkey.
    - `Sync`: fila 2 tampermonkey, fila 3 tarea. B ultima_ok, C ultimo_error, D mensaje, E avisado_error, F avisado_viejo.
    - `Artifacts`: A id, B titulo, C url, D actualizado. La llena la tarea de las 4:40.
-   - `Trello`: A clave (shortLink), B nombre, C url, D espacio, E grupo, F ultima (día aaaa-mm-dd). Copia de la última lectura buena de Trello; si Trello falla, la foto usa esta.
+   - `Trello`: A clave (shortLink), B nombre, C url, D espacio, E grupo, F ultima (día aaaa-mm-dd), G imagen (fondo del tablero, tamaño chico; vacía si es color liso o degradado; desde el vigilante versión 3). Copia de la última lectura buena de Trello; si Trello falla, la foto usa esta.
    - `Tarjetas`: A clave, B fav (TRUE/FALSE), C fav_en, D usos, E ultimo, F etiquetas (separadas por coma). Claves: `app-<x>`, `art-<id>`, `proy-<id>`, `trello-<shortLink>`. Lalo puede editar etiquetas aquí a mano.
    - `Buzón`: A id, B creado, C texto, D estado (pendiente o hecho), E nota.
 4. **Tampermonkey** "Proyectos de Claude -> DEP 3.0" en el Chrome de la PC: manda los proyectos al vigilante. No se tocó en la mudanza. Su código trae la clave, así que **no va en este repo** (público). Respaldo: la sincronización de Tampermonkey con Google Drive y el archivo privado "Tampermonkey - Proyectos de Claude al vigilante.txt" en el Drive de Lalo (id 1je2Z_qT6XGrW3Z108ZnBk7NvnHVFVMrq).
@@ -54,6 +54,7 @@ Hoja vieja: el DEP 3.0 (`1CL6RYyW0V0MCGk7Xf6ASw2FyuF9Qi6V6ZHnfN_0UEzY`) ya no se
 - Búsqueda tolerante: puntaje 3 tal cual (nombre, tipo, espacio de Trello, etiquetas), 2 iniciales (ReviPlan diario = rpd), 1 errores de dedo; Enter abre la mejor; Esc en cualquier parte limpia; el cursor queda en la caja al abrir. Si el cursor anda fuera y se teclea una letra, número o símbolo, regresa solo a la caja y lo nuevo reemplaza lo que hubiera (desde `proyectos-v4`); no aplica en el Buzón, el candado, el Ranking abierto ni con atajos.
 - Iconos por tema: lista `ICONOS` (regex sobre el nombre sin acentos). Para una tarjeta nueva sin icono, agrega su palabra clave.
 - Las apps de Lalo llevan su propio icono, el mismo con el que se instalan (campo `img` de `APPS`, desde `proyectos-v7`); el emoji de `icono` queda de respaldo si la imagen no carga. Si una app cambia de icono o se agrega una app: copia su PNG de 192 px a `iconos/`, ponlo en `ARCHIVOS` de `sw.js` y sube `VERSION`. Calendario sigue con emoji porque no es app de Lalo.
+- Las tarjetas de Trello llevan la imagen de fondo de su tablero en una franja a la izquierda (desde `proyectos-v8`, pedido de Lalo del 21 dic 2026). La dirección la manda el vigilante (`imagenDe`, de `prefs` de Trello) y la imagen se baja directo de Trello: se actualiza sola si cambia el fondo. Color liso, degradado o imagen que no carga: emoji del tema. Las imágenes no van en este repo porque es público y los tableros son privados.
 - Nombres completos: si una palabra no cabe, se achica la letra hasta 72%.
 - En la PC las tarjetas van sin href visible (reciben el href al presionar). En el cel son enlaces normales.
 - Pulsación larga en el título de Apps y Artifacts, Claude o Trello abre su página (`LIGAS_SECCION`).

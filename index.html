@@ -73,7 +73,11 @@ details.mt-subsec[open] > summary.mt-sub-h { margin: 0 -8px 8px; border-bottom: 
 .mt-ico { flex: none; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--mt-acc, var(--color-fg)) 16%, var(--color-bg)); font-size: 18px; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 /* Icono propio de la app: la imagen llena el cuadro. No recibe el toque, para no estorbar la pulsación larga */
 .mt-ico.is-img { background: none; }
-.mt-ico.is-img img { display: block; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+.mt-ico.is-img img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; pointer-events: none; }
+/* Imagen de fondo del tablero de Trello: franja a la izquierda, de orilla a orilla de la tarjeta */
+.mt-ico.is-foto { position: relative; align-self: stretch; width: 44px; height: auto; min-height: 32px; margin: -8px 0 -8px -10px; border-radius: var(--radio) 0 0 var(--radio); background: color-mix(in srgb, var(--mt-acc, var(--color-fg)) 16%, var(--color-bg)); }
+.mt-ico.is-foto img { position: absolute; inset: 0; }
+.mt-cw.is-fav .mt-ico.is-foto { margin-left: -6px; width: 40px; border-radius: 0; } /* deja ver la raya dorada */
 .mt-txt { display: flex; flex-direction: column; min-width: 0; }
 .mt-name { font-size: var(--mt-fs-cap); font-weight: var(--peso); line-height: 1.25; overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .mt-meta { font-size: 12.5px; color: var(--color-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -155,6 +159,8 @@ details.mt-subsec[open] > summary.mt-sub-h { margin: 0 -8px 8px; border-bottom: 
   .mt-cards + .mt-cards { margin-top: 5px; }
   .mt-card { padding: 5px 8px; gap: 7px; }
   .mt-ico { width: 26px; height: 26px; border-radius: 7px; font-size: 16px; }
+  .mt-ico.is-foto { width: 40px; min-height: 26px; margin: -5px 0 -5px -8px; border-radius: var(--radio) 0 0 var(--radio); }
+  .mt-cw.is-fav .mt-ico.is-foto { width: 36px; margin-left: -4px; border-radius: 0; }
   .mt-name { line-height: 1.2; }
   .mt-meta { font-size: 12px; }
   .mt-buscar-in { padding: 7px 14px; }
@@ -415,7 +421,7 @@ function iconoDe(nombre, tipo) {
   return ICONO_TIPO[tipo] || '📌';
 }
 
-/* o: {clave, tipo, url, nombre, meta, viejo, icono, img, espacio} */
+/* o: {clave, tipo, url, nombre, meta, viejo, icono, img, foto (img es una foto de fondo, no un icono), espacio} */
 function armarTarjeta(o) {
   var ok = /^(https?:\/\/|intent:)/.test(o.url || '');
   var esIntent = /^intent:/.test(o.url || '');
@@ -432,9 +438,10 @@ function armarTarjeta(o) {
   var emoji = o.icono || iconoDe(o.nombre, o.tipo);
   if (o.img) {
     var im = document.createElement('img');
-    im.alt = ''; im.draggable = false; im.src = o.img;
-    im.addEventListener('error', function () { ico.classList.remove('is-img'); ico.textContent = emoji; });
-    ico.classList.add('is-img'); ico.appendChild(im);
+    im.alt = ''; im.draggable = false; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.src = o.img;
+    im.addEventListener('error', function () { ico.classList.remove('is-img', 'is-foto'); ico.textContent = emoji; });
+    ico.classList.add('is-img'); if (o.foto) ico.classList.add('is-foto');
+    ico.appendChild(im);
   } else ico.textContent = emoji;
   var txt = document.createElement('span'); txt.className = 'mt-txt';
   var nm = document.createElement('span'); nm.className = 'mt-name'; nm.textContent = o.nombre;
@@ -466,7 +473,8 @@ function tarjetaProyecto(r) { return armarTarjeta({ clave: 'proy-' + r.id, tipo:
 function tarjetaTrello(r) {
   var dias = diasDesde(r.ultima);
   var meta = dias == null ? 'sin actividad' : dias === 0 ? 'movido hoy' : 'hace ' + dias + (dias === 1 ? ' día' : ' días');
-  return armarTarjeta({ clave: 'trello-' + r.clave, tipo: 'Trello', url: r.url, nombre: r.nombre, meta: meta, viejo: r.grupo === '2' && dias > DIAS_QUIETO, espacio: r.espacio });
+  var img = /^https:\/\//.test(r.imagen || '') ? r.imagen : ''; /* fondo del tablero; sin imagen (color liso) va el emoji del tema */
+  return armarTarjeta({ img: img, foto: !!img, clave: 'trello-' + r.clave, tipo: 'Trello', url: r.url, nombre: r.nombre, meta: meta, viejo: r.grupo === '2' && dias > DIAS_QUIETO, espacio: r.espacio });
 }
 
 /* Datos de una clave (para Favoritos y Ranking): {nombre, armar()} o null si ya no existe */
