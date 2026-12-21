@@ -7,7 +7,7 @@
  * (proyectos-v2, proyectos-v3...). La versión nueva se baja sola por detrás
  * y entra la siguiente vez que abras la app.
  */
-var VERSION = 'proyectos-v6';
+var VERSION = 'proyectos-v7';
 
 var ARCHIVOS = [
   './',
@@ -16,7 +16,12 @@ var ARCHIVOS = [
   './icono-192.png',
   './icono-512.png',
   './icono-maskable-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './iconos/apuntador.png',
+  './iconos/descansos.png',
+  './iconos/evadi.png',
+  './iconos/filtro.png',
+  './iconos/panel.png'
 ];
 
 var DIRECCIONES = ARCHIVOS.map(function (u) { return new URL(u, self.location).href; });

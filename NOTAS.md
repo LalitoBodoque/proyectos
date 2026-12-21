@@ -8,6 +8,7 @@ Para el chat que cambie el tablero o aplique el buzón. Se mudó del artifact de
    - `index.html`: todo (estilos, armado, búsqueda, favoritos, buzón, red). Sin librerías.
    - `sw.js`: guarda la app en el aparato. **Cada cambio en el repo sube `VERSION`** (`proyectos-v2`, `-v3`...). La versión nueva se baja sola y entra la siguiente vez que Lalo abre la app.
    - `manifest.json` e iconos (`icono-192.png`, `icono-512.png`, `icono-maskable-512.png`, `apple-touch-icon.png`).
+   - `iconos/`: copia exacta del icono de 192 px de cada app de Lalo (desde `proyectos-v7`).
    - `sistema/vigilante.gs`: copia del código vigente del vigilante.
 2. **Vigilante**: proyecto de Apps Script "Vigilante tablero" en lalitobodoque@gmail.com. App web (Ejecutar como: Yo; acceso: Cualquiera). URL: https://script.google.com/macros/s/AKfycbzqrXXU16i-ejgVkZWKuEHHaNjfrl-Tq7OYTL_E2wjF2Why6GsZiaCW3T3Vltn9BTkWiw/exec . Disparador cada hora (`vigilar`). Propiedades del script: `CLAVE`, `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID`, `TRELLO_KEY`, `TRELLO_TOKEN`; además guarda solo `TRELLO_HUELLA` y `TRELLO_OK`. Función `probar()` para revisar propiedades, pestañas y Trello desde el editor.
 3. **Hoja "Tablero Proyectos"** (`1stP4imrB4z7u-l4zhNHvcdcrVO9tESzjXxwdKGg4ej0`). Todo es texto (formato @). Fechas en ISO UTC.
@@ -52,6 +53,7 @@ Hoja vieja: el DEP 3.0 (`1CL6RYyW0V0MCGk7Xf6ASw2FyuF9Qi6V6ZHnfN_0UEzY`) ya no se
 - Totales: numerito en cada sección y subsección de Trello; total de tarjetas en el título de Favoritos (las copias de Favoritos no suman).
 - Búsqueda tolerante: puntaje 3 tal cual (nombre, tipo, espacio de Trello, etiquetas), 2 iniciales (ReviPlan diario = rpd), 1 errores de dedo; Enter abre la mejor; Esc en cualquier parte limpia; el cursor queda en la caja al abrir. Si el cursor anda fuera y se teclea una letra, número o símbolo, regresa solo a la caja y lo nuevo reemplaza lo que hubiera (desde `proyectos-v4`); no aplica en el Buzón, el candado, el Ranking abierto ni con atajos.
 - Iconos por tema: lista `ICONOS` (regex sobre el nombre sin acentos). Para una tarjeta nueva sin icono, agrega su palabra clave.
+- Las apps de Lalo llevan su propio icono, el mismo con el que se instalan (campo `img` de `APPS`, desde `proyectos-v7`); el emoji de `icono` queda de respaldo si la imagen no carga. Si una app cambia de icono o se agrega una app: copia su PNG de 192 px a `iconos/`, ponlo en `ARCHIVOS` de `sw.js` y sube `VERSION`. Calendario sigue con emoji porque no es app de Lalo.
 - Nombres completos: si una palabra no cabe, se achica la letra hasta 72%.
 - En la PC las tarjetas van sin href visible (reciben el href al presionar). En el cel son enlaces normales.
 - Pulsación larga en el título de Apps y Artifacts, Claude o Trello abre su página (`LIGAS_SECCION`).

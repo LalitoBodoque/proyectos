@@ -71,6 +71,9 @@ details.mt-subsec[open] > summary.mt-sub-h { margin: 0 -8px 8px; border-bottom: 
 .mt-card[data-url]:focus-visible { outline: 2px solid var(--mt-acc, var(--color-fg)); outline-offset: 2px; }
 .mt-cw.is-fav > .mt-card { box-shadow: inset 4px 0 0 #d9a400; }
 .mt-ico { flex: none; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--mt-acc, var(--color-fg)) 16%, var(--color-bg)); font-size: 18px; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+/* Icono propio de la app: la imagen llena el cuadro. No recibe el toque, para no estorbar la pulsación larga */
+.mt-ico.is-img { background: none; }
+.mt-ico.is-img img { display: block; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
 .mt-txt { display: flex; flex-direction: column; min-width: 0; }
 .mt-name { font-size: var(--mt-fs-cap); font-weight: var(--peso); line-height: 1.25; overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .mt-meta { font-size: 12.5px; color: var(--color-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -263,14 +266,14 @@ var DIAS_QUIETO = 14;           /* tablero Activo sin moverse más de esto: en r
 var HORAS_VIEJO = { artifacts: 26, proyectos: 48 }; /* aviso en rojo si la sincronización es más vieja */
 var REVISAR_CADA_MS = 60 * 1000; /* al regresar a la app, revisa si la última revisión fue hace más de esto */
 
-/* Apps fijas. android: lo que cambia en el cel Android. artifact: id del artifact del que salió la app (ese ya no sale en Artifacts) */
+/* Apps fijas. img: copia del icono de la app (carpeta iconos); si no carga, se ve el emoji de icono. android: lo que cambia en el cel Android. artifact: id del artifact del que salió la app (ese ya no sale en Artifacts) */
 var APPS = [
-  { clave: 'app-evadi', nombre: 'EvaDí', meta: 'App de hábitos', url: 'https://lalitobodoque.github.io/evadi/', icono: '📊' },
-  { clave: 'app-apuntador', nombre: 'Apuntador', meta: 'App de voz', url: 'https://lalitobodoque.github.io/apuntador/', icono: '🎙️' },
-  { clave: 'app-filtro', nombre: 'Filtro rápido', meta: 'App del dibujo', url: 'https://lalitobodoque.github.io/filtro/', icono: '🧭' },
-  { clave: 'app-descansos', nombre: 'Descansos OPENOMI', meta: 'App de descansos', url: 'https://lalitobodoque.github.io/descansos/', icono: '☕', artifact: 'b60c4b78-6bc7-4788-9d22-dea022c99cbd' },
+  { clave: 'app-evadi', nombre: 'EvaDí', meta: 'App de hábitos', url: 'https://lalitobodoque.github.io/evadi/', icono: '📊', img: 'iconos/evadi.png' },
+  { clave: 'app-apuntador', nombre: 'Apuntador', meta: 'App de voz', url: 'https://lalitobodoque.github.io/apuntador/', icono: '🎙️', img: 'iconos/apuntador.png' },
+  { clave: 'app-filtro', nombre: 'Filtro rápido', meta: 'App del dibujo', url: 'https://lalitobodoque.github.io/filtro/', icono: '🧭', img: 'iconos/filtro.png' },
+  { clave: 'app-descansos', nombre: 'Descansos OPENOMI', meta: 'App de descansos', url: 'https://lalitobodoque.github.io/descansos/', icono: '☕', img: 'iconos/descansos.png', artifact: 'b60c4b78-6bc7-4788-9d22-dea022c99cbd' },
   /* Con #abrir, si el Panel ya está abierto solo pasa al frente, sin recargar (ver README del repo panel) */
-  { clave: 'app-panel', nombre: 'Panel', meta: 'App de pestañas', url: 'https://lalitobodoque.github.io/panel/#abrir', icono: '🎛️' },
+  { clave: 'app-panel', nombre: 'Panel', meta: 'App de pestañas', url: 'https://lalitobodoque.github.io/panel/#abrir', icono: '🎛️', img: 'iconos/panel.png' },
   { clave: 'app-calendario', nombre: 'Calendario', meta: 'Google Calendar', url: 'https://calendar.google.com/', icono: '📅',
     /* En Android le avisa a Tasker por detrás (como EvaDí) y Tasker abre CalenGoo; no deja pestañas abiertas */
     android: { meta: 'CalenGoo', url: 'https://lalitobodoque.github.io/calengoo/', tasker: 'http://127.0.0.1:1821/calengoo', nombreApp: 'CalenGoo' } }
@@ -412,7 +415,7 @@ function iconoDe(nombre, tipo) {
   return ICONO_TIPO[tipo] || '📌';
 }
 
-/* o: {clave, tipo, url, nombre, meta, viejo, icono, espacio} */
+/* o: {clave, tipo, url, nombre, meta, viejo, icono, img, espacio} */
 function armarTarjeta(o) {
   var ok = /^(https?:\/\/|intent:)/.test(o.url || '');
   var esIntent = /^intent:/.test(o.url || '');
@@ -426,7 +429,13 @@ function armarTarjeta(o) {
   else if (ok) { a.dataset.url = o.url; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('role', 'link'); a.tabIndex = 0; }
   var ico = document.createElement('span');
   ico.className = 'mt-ico'; ico.setAttribute('aria-hidden', 'true');
-  ico.textContent = o.icono || iconoDe(o.nombre, o.tipo);
+  var emoji = o.icono || iconoDe(o.nombre, o.tipo);
+  if (o.img) {
+    var im = document.createElement('img');
+    im.alt = ''; im.draggable = false; im.src = o.img;
+    im.addEventListener('error', function () { ico.classList.remove('is-img'); ico.textContent = emoji; });
+    ico.classList.add('is-img'); ico.appendChild(im);
+  } else ico.textContent = emoji;
   var txt = document.createElement('span'); txt.className = 'mt-txt';
   var nm = document.createElement('span'); nm.className = 'mt-name'; nm.textContent = o.nombre;
   txt.appendChild(nm);
@@ -450,7 +459,7 @@ function armarTarjeta(o) {
 
 function tarjetaApp(ap) {
   var v = ap.android && android() ? Object.assign({}, ap, ap.android) : ap;
-  return armarTarjeta({ clave: v.clave, tipo: 'App', url: v.url, nombre: v.nombre, meta: v.meta, icono: v.icono, tasker: v.tasker, nombreApp: v.nombreApp });
+  return armarTarjeta({ clave: v.clave, tipo: 'App', url: v.url, nombre: v.nombre, meta: v.meta, icono: v.icono, img: v.img, tasker: v.tasker, nombreApp: v.nombreApp });
 }
 function tarjetaArtifact(r) { return armarTarjeta({ clave: 'art-' + r.id, tipo: 'Artifact', url: r.url, nombre: r.titulo || 'Sin título' }); }
 function tarjetaProyecto(r) { return armarTarjeta({ clave: 'proy-' + r.id, tipo: 'Proyecto', url: r.url, nombre: r.nombre || 'Sin nombre' }); }
